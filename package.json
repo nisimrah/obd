@@ -1,0 +1,19 @@
+{
+  "name": "obd-garage-pro",
+  "version": "1.0.0",
+  "description": "OBD Pro - אפליקציית אבחון תקלות וכלי עבודה למוסך (אנדרואיד / PWA)",
+  "private": true,
+  "scripts": {
+    "android:init": "npx cap add android && npx cap sync android",
+    "android:sync": "npx cap sync android",
+    "android:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^6.2.0"
+  }
+}

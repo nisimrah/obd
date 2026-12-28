@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090d0a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="אפליקציית אבחון קודי תקלה OBD-II וכלי עזר מקצועיים לעובדי המוסך — עובדת גם אופליין">
+  <title>OBD Pro — מאבחן תקלות למוסך</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- TOP APP BAR -->
+  <header class="top">
+    <svg class="bg-engine" viewBox="0 0 200 140" aria-hidden="true">
+      <path d="M70 10h60v14h-20v14h26l18 18h14V42h20v70h-20V96h-12l-20 24H66L46 100H30v20H14V50h16v20h16V46l14-8h30V24H70z"/>
+    </svg>
+    <div class="in">
+      <div class="bar">
+        <div class="brand">
+          <span class="brand-badge">PRO</span>
+          <div>
+            <h1 data-t="title">OBD Pro למוסך</h1>
+            <small id="offline-pill" class="pill-ok" data-t="offlineReady">זמין אופליין</small>
+          </div>
+        </div>
+        <div class="bar-actions">
+          <button id="installBtn" class="icon-btn install-pill" hidden data-t="installApp">התקן אפליקציה</button>
+          <button id="themeBtn" class="icon-btn" aria-label="Toggle theme" title="מצב תצוגה">☀️</button>
+          <div class="langs" role="group" aria-label="Language">
+            <button data-l="he" lang="he">עב</button>
+            <button data-l="ar" lang="ar">عر</button>
+            <button data-l="en" lang="en">EN</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== VIEW 1: DIAGNOSE ==================== -->
+  <section id="view-diag" class="view active">
+    <div class="hero-panel">
+      <div class="in">
+        <div class="dev" id="dev">
+          <div class="mode" role="group">
+            <button data-m="code" data-t="mcode">יש לי קוד OBD</button>
+            <button data-m="desc" data-t="mdesc">תיאור תקלה / תסמין</button>
+          </div>
+
+          <div class="lcd">
+            <div class="pic-wrap c" id="picWrap" hidden>
+              <img id="pic" alt="Scanner photo">
+              <button type="button" id="picClear" class="pic-x" aria-label="Remove photo">✕</button>
+            </div>
+            <div class="code-box c">
+              <input id="code" aria-label="OBD code" placeholder="P0301" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="80">
+              <div id="acList" class="ac-list" hidden role="listbox"></div>
+            </div>
+            <p class="c" id="hint" data-t="hint">הקלידו קוד אחד או כמה (למשל P0171, P0300) או חפשו בעברית</p>
+
+            <div class="desc-wrap x">
+              <textarea id="desc" rows="3" maxlength="1000"></textarea>
+              <button type="button" id="micDesc" class="mic-btn" title="הכתבה קולית">🎙️</button>
+            </div>
+            <p class="x" data-t="dhint">תארו מה הרכב עושה (רעידות, עשן, בלמים, גיר, לא מניע...)</p>
+          </div>
+
+          <!-- Quick code chips -->
+          <div class="chips c" id="quickChips" aria-label="Quick codes"></div>
+
+          <!-- Camera / Gallery -->
+          <div class="cam c">
+            <label class="btn">
+              <span>📷 <span data-t="shoot">צילום מסך סורק</span></span>
+              <input type="file" id="shot" accept="image/*" capture="environment">
+            </label>
+            <label class="btn alt">
+              <span>🖼️ <span data-t="gallery">מהגלריה</span></span>
+              <input type="file" id="gal" accept="image/*">
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vehicle / Job Card Form -->
+    <div class="form">
+      <div class="in">
+        <div class="job-grid">
+          <label class="plate-field">
+            <b data-t="plate">מספר רישוי</b>
+            <div class="plate-input">
+              <span class="il-tag">IL</span>
+              <input id="plate" inputmode="numeric" maxlength="12" placeholder="123-45-678" dir="ltr">
+            </div>
+          </label>
+          <label>
+            <b data-t="km">ק"מ (אופציונלי)</b>
+            <input id="km" inputmode="numeric" maxlength="10" placeholder="145,000" dir="ltr">
+          </label>
+          <label>
+            <b data-t="car">רכב (יצרן, דגם, שנה, מנוע)</b>
+            <input id="car" maxlength="120" placeholder="יונדאי i30 2018 1.4T">
+          </label>
+          <label id="symbox">
+            <b data-t="sym">תסמינים בנהיגה (אופציונלי)</b>
+            <div class="input-with-mic">
+              <input id="sym" maxlength="300">
+              <button type="button" id="micSym" class="mic-mini" title="הכתבה קולית">🎙️</button>
+            </div>
+          </label>
+        </div>
+
+        <div class="cta-row">
+          <button class="go" id="go" data-t="go">🔍 אבחון מיידי</button>
+          <button class="btn-sec" id="newCar" type="button" data-t="newCar">רכב חדש</button>
+        </div>
+
+        <div class="stat" id="stat" role="status" hidden>
+          <div class="wheel" aria-hidden="true">
+            <svg viewBox="0 0 120 120"><g><circle cx="60" cy="60" r="50" fill="#fff" stroke="#111" stroke-width="16"/><circle cx="60" cy="60" r="57" fill="none" stroke="#6d7a70" stroke-width="4" stroke-dasharray="5 6.94"/><circle cx="60" cy="60" r="39" fill="#26302a" stroke="#2bdc6a" stroke-width="5"/><g style="animation:none" fill="#fff"><path d="M55 52 50 27h20l-5 25z" transform="rotate(0 60 60)"/><path d="M55 52 50 27h20l-5 25z" transform="rotate(72 60 60)"/><path d="M55 52 50 27h20l-5 25z" transform="rotate(144 60 60)"/><path d="M55 52 50 27h20l-5 25z" transform="rotate(216 60 60)"/><path d="M55 52 50 27h20l-5 25z" transform="rotate(288 60 60)"/></g><circle cx="60" cy="60" r="14" fill="#fff"/><circle cx="60" cy="60" r="5" fill="#2bdc6a"/></g></svg>
+          </div>
+          <span id="msg"></span>
+          <button id="stop" data-t="stop">עצירה</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diagnosis Output -->
+    <main id="res">
+      <div class="in" id="out"></div>
+    </main>
+  </section>
+
+  <!-- ==================== VIEW 2: WORKSHOP TOOLS ==================== -->
+  <section id="view-tools" class="view">
+    <div class="in tools-wrap">
+      <div class="tool-tabs" role="tablist">
+        <button class="t-tab active" data-tool="trim" data-t="toolTrim">⛽ טרים דלק</button>
+        <button class="t-tab" data-tool="batt" data-t="toolBatt">🔋 מצבר וטעינה</button>
+        <button class="t-tab" data-tool="pinout" data-t="toolPinout">🔌 שקע OBD</button>
+        <button class="t-tab" data-tool="dash" data-t="toolDash">⚠️ נורות לוח</button>
+      </div>
+
+      <!-- Tool 1: Fuel Trim Analyzer -->
+      <div id="tool-trim" class="tool-panel active">
+        <div class="card">
+          <h2 data-t="trimTitle">מנתח Fuel Trim (STFT / LTFT)</h2>
+          <p class="meta" data-t="trimSub">הזינו ערכי טרים מהסורק בסרק וב-2500 סל"ד כדי להפריד מיד בין דליפת וואקום לבעיית דלק/MAF.</p>
+          <div class="two" style="margin-top:14px">
+            <label><b data-t="stftIdle">STFT בסרק (%)</b><input type="number" id="ftStftIdle" value="4" step="1" min="-50" max="50" dir="ltr"></label>
+            <label><b data-t="ltftIdle">LTFT בסרק (%)</b><input type="number" id="ftLtftIdle" value="16" step="1" min="-50" max="50" dir="ltr"></label>
+            <label><b data-t="stftRpm">STFT ב-2500 סל"ד (%)</b><input type="number" id="ftStftRpm" value="-2" step="1" min="-50" max="50" dir="ltr"></label>
+            <label><b data-t="ltftRpm">LTFT ב-2500 סל"ד (%)</b><input type="number" id="ftLtftRpm" value="4" step="1" min="-50" max="50" dir="ltr"></label>
+          </div>
+          <button id="calcTrim" class="go" style="margin-top:14px;width:100%" data-t="analyzeBtn">נתח תוצאות</button>
+          <div id="trimResult" class="tool-result"></div>
+        </div>
+      </div>
+
+      <!-- Tool 2: Battery & Charging Tester -->
+      <div id="tool-batt" class="tool-panel">
+        <div class="card">
+          <h2 data-t="battTitle">בודק מצבר ואלטרנטור (12V)</h2>
+          <p class="meta" data-t="battSub">הזינו קריאות מולטימטר לקבלת אבחנה מיידית של המצבר והטעינה.</p>
+          <div class="two" style="margin-top:14px">
+            <label><b data-t="vOff">מתח מנוע כבוי (V)</b><input type="number" id="vOff" value="12.5" step="0.1" min="6" max="18" dir="ltr"></label>
+            <label><b data-t="vCrank">מתח מינימלי בסטרטר (V)</b><input type="number" id="vCrank" value="10.4" step="0.1" min="4" max="15" dir="ltr"></label>
+            <label><b data-t="vIdle">מתח מנוע עובד בסרק (V)</b><input type="number" id="vIdle" value="14.2" step="0.1" min="8" max="19" dir="ltr"></label>
+            <label><b data-t="vLoad">מתח תחת עומס (אורות+מזגן) (V)</b><input type="number" id="vLoad" value="13.8" step="0.1" min="8" max="19" dir="ltr"></label>
+          </div>
+          <button id="calcBatt" class="go" style="margin-top:14px;width:100%" data-t="analyzeBtn">נתח תוצאות</button>
+          <div id="battResult" class="tool-result"></div>
+        </div>
+      </div>
+
+      <!-- Tool 3: Interactive 16-Pin OBD-II Pinout -->
+      <div id="tool-pinout" class="tool-panel">
+        <div class="card">
+          <h2 data-t="pinTitle">פינאאוט שקע OBD-II (16 פינים — J1962)</h2>
+          <p class="meta" data-t="pinSub">לחצו על כל פין בתרשים לקבלת תפקיד, מתח תקין וטיפ לבדיקה כשהסורק לא מתחבר.</p>
+          <div class="dlc-wrap" dir="ltr">
+            <div class="dlc-shell">
+              <div class="dlc-row" id="dlcTop"></div>
+              <div class="dlc-notch">OBD-II DLC (Front View)</div>
+              <div class="dlc-row" id="dlcBot"></div>
+            </div>
+          </div>
+          <div id="pinInfo" class="pin-info"></div>
+          <div class="quick-specs">
+            <div><strong>פין 16 (+12V):</strong> 12.0–14.5V קבוע (בדקו פיוז מצת/OBD אם 0V!)</div>
+            <div><strong>פינים 4 & 5 (Ground):</strong> פחות מ-0.1V מפל מתח למינוס מצבר</div>
+            <div><strong>פינים 6 & 14 (CAN Bus):</strong> 60Ω (מצבר מנותק) | 2.6V / 2.4V (סוויץ' פתוח)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tool 4: Dashboard Warning Lights -->
+      <div id="tool-dash" class="tool-panel">
+        <div class="card">
+          <h2 data-t="dashTitle">מקרא נורות אזהרה בלוח המחוונים</h2>
+          <p class="meta" data-t="dashSub">לחצו על נורה לקבלת משמעות, דחיפות והמלצת מוסך.</p>
+          <div id="dashGrid" class="dash-grid"></div>
+          <div id="dashDetail" class="tool-result" hidden></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 3: HISTORY / JOB CARDS ==================== -->
+  <section id="view-history" class="view">
+    <div class="in hist-wrap">
+      <div class="hist-head">
+        <h2 data-t="hist">כרטיסי עבודה והיסטוריה</h2>
+        <div class="hist-io">
+          <button type="button" id="exportBtn" class="btn-mini" data-t="exportJson">ייצוא גיבוי</button>
+          <label class="btn-mini">
+            <span data-t="importJson">ייבוא</span>
+            <input type="file" id="importFile" accept=".json,application/json" hidden>
+          </label>
+        </div>
+      </div>
+
+      <input id="histSearch" type="search" placeholder="חיפוש לפי מספר רישוי, קוד, דגם רכב או הערות...">
+      <div class="filter-pills" id="histFilters">
+        <button class="f-pill active" data-st="all" data-t="stAll">הכל</button>
+        <button class="f-pill" data-st="open" data-t="stOpen">בבדיקה</button>
+        <button class="f-pill" data-st="parts" data-t="stParts">ממתין לחלקים</button>
+        <button class="f-pill" data-st="done" data-t="stDone">טופל</button>
+      </div>
+      <div id="list" class="hist-list"></div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 4: SETTINGS & ANDROID INSTALL ==================== -->
+  <section id="view-settings" class="view">
+    <div class="in set-wrap">
+      <div class="card">
+        <h2 data-t="setAndroid">📲 התקנה כאפליקציה באנדרואיד</h2>
+        <p class="meta" id="pwaStatusText" style="margin-top:6px"></p>
+        <button id="installBtn2" class="go" style="margin-top:12px;width:100%" hidden data-t="installNow">התקן עכשיו על מסך הבית</button>
+        <div class="install-steps">
+          <p data-t="installHow"><strong>התקנה ידנית מ-Chrome באנדרואיד:</strong> לחצו על תפריט 3 הנקודות (⋮) למעלה → בחרו <b>"התקן אפליקציה"</b> או <b>"הוסף למסך הבית"</b>. האפליקציה תיפתח במסך מלא ותעבוד גם ללא אינטרנט!</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-t="setShop">🔧 פרטי המוסך (לדוחות וואטסאפ והדפסה)</h2>
+        <div class="two" style="margin-top:12px">
+          <label><b data-t="shopName">שם המוסך</b><input id="setShopName" maxlength="80" placeholder="מוסך הצפון / מרכז שירות"></label>
+          <label><b data-t="mechName">שם המכונאי / מאבחן</b><input id="setMechName" maxlength="60" placeholder="ישראל ישראלי"></label>
+        </div>
+        <button id="saveShop" class="btn-sec" style="margin-top:12px" data-t="saveSettings">שמור הגדרות</button>
+      </div>
+
+      <div class="card">
+        <h2 data-t="setAi">🤖 שדרוג AI אופציונלי (לצילום קוד אוטומטי וקודים נדירים)</h2>
+        <p class="meta" style="margin-top:6px" data-t="setAiDesc">האפליקציה עובדת 100% אופליין גם בלי מפתח API. אם תזינו מפתח Gemini API (חינמי מ-Google AI Studio), תוכלו לזהות קודים אוטומטית מצילום מסך הסורק ולקבל אבחון AI מעמיק לדגם הרכב הספציפי. המפתח נשמר רק במכשיר שלכם.</p>
+        <label style="display:block;margin-top:12px">
+          <b>Gemini API Key (אופציונלי)</b>
+          <input id="setGeminiKey" type="password" dir="ltr" placeholder="AIza...">
+        </label>
+        <div class="cta-row" style="margin-top:12px">
+          <button id="saveAi" class="btn-sec" data-t="saveKey">שמור מפתח</button>
+          <button id="clearAi" class="btn-danger" data-t="clearKey">מחק מפתח</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-t="setStats">📊 נתוני האפליקציה</h2>
+        <p class="meta" id="dbStats" style="margin-top:6px"></p>
+        <p class="meta" style="margin-top:8px" data-t="foot">המידע מהווה כלי עזר מקצועי לעובדי המוסך ואינו מחליף בדיקות מדידה, בטיחות והנחיות יצרן.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOTTOM NAVIGATION BAR (Android Material Style) -->
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <button class="nav-item active" data-view="diag">
+      <span class="nav-ico">🔍</span>
+      <span data-t="navDiag">אבחון</span>
+    </button>
+    <button class="nav-item" data-view="tools">
+      <span class="nav-ico">🧰</span>
+      <span data-t="navTools">כלי מוסך</span>
+    </button>
+    <button class="nav-item" data-view="history">
+      <span class="nav-ico">📋</span>
+      <span data-t="navHist">כרטיסים</span>
+      <em id="histBadge" class="nav-badge" hidden>0</em>
+    </button>
+    <button class="nav-item" data-view="settings">
+      <span class="nav-ico">⚙️</span>
+      <span data-t="navSet">הגדרות</span>
+    </button>
+  </nav>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./codes-db.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
